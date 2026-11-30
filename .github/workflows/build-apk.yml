@@ -67,6 +67,8 @@ jobs:
             adb logcat -c
             adb shell am start -W -n com.muhammadalam.measurekit/.MainActivity
             sleep 40
+            adb shell pidof com.muhammadalam.measurekit && echo "APP_ALIVE=yes"
+            adb exec-out screencap -p > shot.png || true
             echo "=== PID ===" ; adb shell pidof com.muhammadalam.measurekit || echo "NOT RUNNING"
             echo "=== CRASH ===" ; adb logcat -d -b crash || true
             echo "=== APP LOG ===" ; adb logcat -d | grep -iE "flutter|measurekit|AndroidRuntime|FATAL|ads|DEBUG" | tail -300 || true

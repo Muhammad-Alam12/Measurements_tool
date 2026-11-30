@@ -1,0 +1,4 @@
+-keep class androidx.work.** { *; }
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep class **_Impl { *; }
+-keep class com.google.android.gms.ads.** { *; }
