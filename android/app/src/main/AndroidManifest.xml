@@ -7,9 +7,6 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Microphone: sound level meter (audio is analysed live, never stored) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- Location: GPS speedometer and altimeter -->
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Haptic feedback for level / compass / detector -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Keep screen on while measuring (wakelock_plus) -->
@@ -22,7 +19,6 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
-    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
     <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
     <uses-feature android:name="android.hardware.sensor.light" android:required="false" />

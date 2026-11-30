@@ -148,15 +148,6 @@ class _PermissionsPage extends StatelessWidget {
             onTap: controller.requestMicrophone,
           ),
         ),
-        Obx(
-          () => PermissionTile(
-            icon: Icons.location_on_rounded,
-            title: 'Location',
-            subtitle: 'GPS speedometer and altimeter',
-            state: controller.location.value,
-            onTap: controller.requestLocation,
-          ),
-        ),
         const SizedBox(height: 16),
         Text(
           'Motion, compass and light sensors need no permission.',

@@ -25,7 +25,6 @@ All-in-one measurement toolkit for **Android**, built with Flutter + GetX.
 | 12 | **Plumb Bob** | Gravity-true plumb line; graphic mode or camera overlay mode, ±0.5° plumb detection with haptic. |
 | 13 | **Arc Measure** | Solve any circular arc from two known values: radius + angle, chord + height (rise), radius + arc length, or chord + radius. Gives arc length, radius, diameter, central angle, chord, height, sector and segment area, with a live diagram. `r = (c²/4 + h²)/2h`, `L = rθ`. Units mm/cm/m/in/ft. |
 | 14 | **Height & Distance** | Camera crosshair + tilt. Known eye height: `d = h / tan(base)`, `H = d·(tan(top) − tan(base))`. Or known-distance mode. Metric/imperial. |
-| 15 | **Speed & Altitude** | `geolocator` GPS speed (km/h, mph, m/s, knots), gauge, max/avg, trip distance, elapsed time, heading, altitude, accuracy indicators. |
 | 16 | **Unit Converter** | Length, area (incl. marla/kanal), volume, weight (incl. tola), temperature, speed, angle; swap, copy, all-units table. |
 
 **App-wide:** Material 3 light/dark/system themes · dashboard grid grouped by category · search · favorites (star or long-press) · History (save from any tool, filter by tool, copy, share, share-all, swipe-to-delete, clear) · Settings (metric/imperial, sounds, haptics, keep-screen-on, ruler calibration + reset, reset all calibrations, clear history) · onboarding with permission page · per-tool permission screens with "Open settings" for permanent denial · sensor-unavailable fallbacks with retry · screen kept awake while measuring.
@@ -65,7 +64,6 @@ subscriptions and cancel them in `onClose`. Camera controllers are released on a
 | light | Android ambient light sensor (lux) |
 | camera | angle tool, plumb bob, height finder |
 | noise_meter | microphone dB |
-| geolocator | GPS speed / altitude |
 | permission_handler | runtime permissions |
 | share_plus | share measurements |
 | audioplayers | low-latency tick / chime / beep / alert (AudioPool) |
@@ -89,7 +87,7 @@ flutter build apk --release
 ```
 
 minSdk follows `flutter.minSdkVersion` (24). Permissions declared in
-`android/app/src/main/AndroidManifest.xml`: CAMERA, RECORD_AUDIO, ACCESS_FINE/COARSE_LOCATION,
+`android/app/src/main/AndroidManifest.xml`: CAMERA, RECORD_AUDIO,
 VIBRATE, WAKE_LOCK, HIGH_SAMPLING_RATE_SENSORS; all hardware features are `required="false"`
 so the app installs on devices lacking a sensor.
 

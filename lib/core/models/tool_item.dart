@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
-enum ToolCategory { geometry, level, sensors, location, utility }
+enum ToolCategory { geometry, level, sensors, utility }
 
 extension ToolCategoryX on ToolCategory {
   String get label => switch (this) {
     ToolCategory.geometry => 'Length & Angle',
     ToolCategory.level => 'Level & Tilt',
     ToolCategory.sensors => 'Sensors',
-    ToolCategory.location => 'Location',
     ToolCategory.utility => 'Utility',
   };
 }

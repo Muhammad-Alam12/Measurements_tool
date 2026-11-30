@@ -41,7 +41,6 @@ class OnboardingController extends GetxController {
 
   final camera = PermState.checking.obs;
   final microphone = PermState.checking.obs;
-  final location = PermState.checking.obs;
 
   @override
   void onReady() {
@@ -52,15 +51,12 @@ class OnboardingController extends GetxController {
   Future<void> refreshStatuses() async {
     camera.value = await _perm.status(Permission.camera);
     microphone.value = await _perm.status(Permission.microphone);
-    location.value = await _perm.status(Permission.locationWhenInUse);
   }
 
   Future<void> requestCamera() async =>
       camera.value = await _perm.request(Permission.camera);
   Future<void> requestMicrophone() async =>
       microphone.value = await _perm.request(Permission.microphone);
-  Future<void> requestLocation() async =>
-      location.value = await _perm.request(Permission.locationWhenInUse);
 
   void next() {
     if (page.value >= permissionsPage) {

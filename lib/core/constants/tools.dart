@@ -181,16 +181,6 @@ class Tools {
       keywords: ['seismograph', 'earthquake', 'shake'],
     ),
     ToolItem(
-      id: 'speedometer',
-      title: 'Speed & Altitude',
-      subtitle: 'GPS speedometer',
-      icon: Icons.speed_rounded,
-      color: Color(0xFF1E88E5),
-      route: Routes.speedometer,
-      category: ToolCategory.location,
-      keywords: ['gps', 'speed', 'altimeter', 'elevation', 'kmh', 'mph'],
-    ),
-    ToolItem(
       id: 'unit_converter',
       title: 'Unit Converter',
       subtitle: 'Length, weight & more',

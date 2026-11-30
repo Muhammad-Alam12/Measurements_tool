@@ -19,7 +19,6 @@ import '../../features/ruler/view/ruler_view.dart';
 import '../../features/settings/view/settings_view.dart';
 import '../../features/slope/view/slope_view.dart';
 import '../../features/sound_meter/view/sound_meter_view.dart';
-import '../../features/speedometer/view/speedometer_view.dart';
 import '../../features/unit_converter/view/unit_converter_view.dart';
 import '../../features/vibration/view/vibration_view.dart';
 import '../bindings/feature_bindings.dart';
@@ -135,12 +134,6 @@ class AppPages {
       name: Routes.heightDistance,
       page: () => const HeightDistanceView(),
       binding: HeightDistanceBinding(),
-      transition: _t,
-    ),
-    GetPage(
-      name: Routes.speedometer,
-      page: () => const SpeedometerView(),
-      binding: SpeedometerBinding(),
       transition: _t,
     ),
     GetPage(

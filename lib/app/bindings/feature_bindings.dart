@@ -19,7 +19,6 @@ import '../../features/ruler/controller/ruler_controller.dart';
 import '../../features/settings/controller/settings_controller.dart';
 import '../../features/slope/controller/slope_controller.dart';
 import '../../features/sound_meter/controller/sound_meter_controller.dart';
-import '../../features/speedometer/controller/speedometer_controller.dart';
 import '../../features/unit_converter/controller/unit_converter_controller.dart';
 import '../../features/vibration/controller/vibration_controller.dart';
 
@@ -115,11 +114,6 @@ class PlumbBobBinding extends Bindings {
 class HeightDistanceBinding extends Bindings {
   @override
   void dependencies() => Get.lazyPut(() => HeightDistanceController());
-}
-
-class SpeedometerBinding extends Bindings {
-  @override
-  void dependencies() => Get.lazyPut(() => SpeedometerController());
 }
 
 class UnitConverterBinding extends Bindings {
