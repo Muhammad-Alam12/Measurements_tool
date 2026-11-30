@@ -19,8 +19,6 @@ abstract class Routes {
   static const magnetometer = '/magnetometer';
   static const vibration = '/vibration';
   static const plumbBob = '/plumb-bob';
-  static const heightDistance = '/height-distance';
   static const unitConverter = '/unit-converter';
-  static const arc = '/arc';
   static const cameraMeasure = '/camera-measure';
 }

@@ -156,7 +156,7 @@ class SettingsView extends GetView<SettingsController> {
             leading: Icon(Icons.info_outline_rounded),
             title: Text('MeasureKit'),
             subtitle: Text(
-              'Version 1.2.0 · Readings are estimates from consumer phone sensors and are not certified for professional or safety use.',
+              'Version 1.2.4 · Readings are estimates from consumer phone sensors and are not certified for professional or safety use.',
             ),
           ),
         ],

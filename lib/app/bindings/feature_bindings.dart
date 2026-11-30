@@ -1,10 +1,8 @@
 import 'package:get/get.dart';
 
-import '../../features/arc/controller/arc_controller.dart';
 import '../../features/camera_measure/controller/camera_measure_controller.dart';
 import '../../features/angle_camera/controller/angle_camera_controller.dart';
 import '../../features/compass/controller/compass_controller.dart';
-import '../../features/height_distance/controller/height_distance_controller.dart';
 import '../../features/history/controller/history_controller.dart';
 import '../../features/home/controller/home_controller.dart';
 import '../../features/inclinometer/controller/inclinometer_controller.dart';
@@ -111,19 +109,9 @@ class PlumbBobBinding extends Bindings {
   void dependencies() => Get.lazyPut(() => PlumbBobController());
 }
 
-class HeightDistanceBinding extends Bindings {
-  @override
-  void dependencies() => Get.lazyPut(() => HeightDistanceController());
-}
-
 class UnitConverterBinding extends Bindings {
   @override
   void dependencies() => Get.lazyPut(() => UnitConverterController());
-}
-
-class ArcBinding extends Bindings {
-  @override
-  void dependencies() => Get.lazyPut(() => ArcController());
 }
 
 class CameraMeasureBinding extends Bindings {
