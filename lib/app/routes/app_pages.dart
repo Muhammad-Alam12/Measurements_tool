@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 
 import '../../features/angle_camera/view/angle_camera_view.dart';
 import '../../features/arc/view/arc_view.dart';
+import '../../features/camera_measure/view/camera_measure_view.dart';
 import '../../features/compass/view/compass_view.dart';
 import '../../features/height_distance/view/height_distance_view.dart';
 import '../../features/history/view/history_view.dart';
@@ -152,6 +153,12 @@ class AppPages {
       name: Routes.arc,
       page: () => const ArcView(),
       binding: ArcBinding(),
+      transition: _t,
+    ),
+    GetPage(
+      name: Routes.cameraMeasure,
+      page: () => const CameraMeasureView(),
+      binding: CameraMeasureBinding(),
       transition: _t,
     ),
   ];

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/ads/ads_config.dart';
+import '../../../core/ads/ads_service.dart';
 import '../controller/settings_controller.dart';
 
 class SettingsView extends GetView<SettingsController> {
@@ -111,6 +113,38 @@ class SettingsView extends GetView<SettingsController> {
             subtitle: const Text('Level, inclinometer, slope, sound'),
             onTap: controller.resetAllCalibrations,
           ),
+          if (AdsConfig.enabled &&
+              AdsConfig.showAdSwitchesInSettings &&
+              AdsService.maybe != null) ...[
+            const _Header('Ads'),
+            Obx(
+              () => SwitchListTile(
+                secondary: const Icon(Icons.open_in_new_rounded),
+                title: const Text('App-open ad'),
+                subtitle: const Text('When the app opens or comes back'),
+                value: AdsService.maybe!.appOpenOn.value,
+                onChanged: AdsService.maybe!.setAppOpen,
+              ),
+            ),
+            Obx(
+              () => SwitchListTile(
+                secondary: const Icon(Icons.view_day_rounded),
+                title: const Text('Banner ads'),
+                subtitle: const Text('At the bottom of every screen'),
+                value: AdsService.maybe!.bannerOn.value,
+                onChanged: AdsService.maybe!.setBanner,
+              ),
+            ),
+            Obx(
+              () => SwitchListTile(
+                secondary: const Icon(Icons.fullscreen_rounded),
+                title: const Text('Full-screen ads on actions'),
+                subtitle: const Text('Opening a tool, saving, taking a photo'),
+                value: AdsService.maybe!.interstitialOn.value,
+                onChanged: AdsService.maybe!.setInterstitial,
+              ),
+            ),
+          ],
           const _Header('Data'),
           ListTile(
             leading: const Icon(Icons.delete_sweep_rounded),
@@ -122,7 +156,7 @@ class SettingsView extends GetView<SettingsController> {
             leading: Icon(Icons.info_outline_rounded),
             title: Text('MeasureKit'),
             subtitle: Text(
-              'Version 1.0.0 · Readings are estimates from consumer phone sensors and are not certified for professional or safety use.',
+              'Version 1.2.0 · Readings are estimates from consumer phone sensors and are not certified for professional or safety use.',
             ),
           ),
         ],

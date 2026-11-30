@@ -23,4 +23,5 @@ abstract class Routes {
   static const speedometer = '/speedometer';
   static const unitConverter = '/unit-converter';
   static const arc = '/arc';
+  static const cameraMeasure = '/camera-measure';
 }

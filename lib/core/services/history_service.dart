@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../models/history_entry.dart';
+import '../ads/ads_service.dart';
 import 'storage_service.dart';
 
 /// Locally persisted measurement history (GetStorage, JSON list).
@@ -54,6 +55,7 @@ class HistoryService extends GetxService {
       entries.removeRange(_maxEntries, entries.length);
     }
     await _persist();
+    AdsService.maybe?.onAction();
     if (showSnack) {
       Get.closeCurrentSnackbar();
       Get.snackbar(

@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 
+import '../../core/ads/ads_service.dart';
+
 import '../../core/services/display_service.dart';
 import '../../core/services/favorites_service.dart';
 import '../../core/services/feedback_service.dart';
@@ -24,5 +26,6 @@ class InitialBinding {
     Get.put(FavoritesService(storage).init(), permanent: true);
     await Get.putAsync(() => DisplayService(storage).init(), permanent: true);
     await Get.putAsync(() => FeedbackService(settings).init(), permanent: true);
+    await Get.putAsync(() => AdsService(storage).init(), permanent: true);
   }
 }

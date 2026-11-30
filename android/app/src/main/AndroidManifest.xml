@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Camera: angle tool, plumb bob, height finder, lux estimate fallback -->
+    <!-- Internet: AdMob ads -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Microphone: sound level meter (audio is analysed live, never stored) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -26,6 +29,11 @@
         android:label="MeasureKit"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- AdMob App ID. This is Google's TEST id: replace with your own
+             before publishing (see lib/core/ads/ads_config.dart). -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
