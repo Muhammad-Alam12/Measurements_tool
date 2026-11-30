@@ -17,6 +17,10 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await InitialBinding.init();
   runApp(const MeasureKitApp());
+  // Ads start only after the first screen is up.
+  WidgetsBinding.instance.addPostFrameCallback(
+    (_) => AdsService.maybe?.start(),
+  );
 }
 
 class MeasureKitApp extends StatelessWidget {

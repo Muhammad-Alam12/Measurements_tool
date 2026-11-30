@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Camera: angle tool, plumb bob, height finder, lux estimate fallback -->
     <!-- Internet: AdMob ads -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -31,6 +32,11 @@
         android:icon="@mipmap/ic_launcher">
         <!-- AdMob App ID. This is Google's TEST id: replace with your own
              before publishing (see lib/core/ads/ads_config.dart). -->
+        <!-- Keep Flutter's stable platform-view mode (HCPP is experimental). -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableHcpp"
+            android:value="false"
+            tools:replace="android:value" />
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-3940256099942544~3347511713" />

@@ -25,6 +25,9 @@ class AdsService extends GetxService with WidgetsBindingObserver {
   final bannerOn = AdsConfig.banner.obs;
   final interstitialOn = AdsConfig.interstitial.obs;
 
+  /// Becomes true once the SDK has started.
+  final sdkStarted = false.obs;
+
   /// True while a full-screen ad is on screen.
   final showingFullScreen = false.obs;
 
@@ -52,18 +55,26 @@ class AdsService extends GetxService with WidgetsBindingObserver {
     bannerOn.value = _storage.read<bool>(_kBanner) ?? AdsConfig.banner;
     interstitialOn.value =
         _storage.read<bool>(_kInterstitial) ?? AdsConfig.interstitial;
-    if (!sdkAllowed) return this;
+    return this;
+  }
+
+  /// Starts the ads SDK. Called after the first frame so ads can never
+  /// stop the app from opening; any failure just means no ads.
+  Future<void> start() async {
+    if (!sdkAllowed || _sdkReady) return;
     try {
-      await MobileAds.instance.initialize();
+      await MobileAds.instance.initialize().timeout(
+        const Duration(seconds: 15),
+      );
       _sdkReady = true;
+      sdkStarted.value = true;
     } catch (_) {
       _sdkReady = false;
-      return this;
+      return;
     }
     WidgetsBinding.instance.addObserver(this);
     _loadAppOpen();
     _loadInterstitial();
-    return this;
   }
 
   bool get sdkReady => _sdkReady;

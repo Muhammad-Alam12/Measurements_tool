@@ -16,9 +16,10 @@ class BannerAdShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final ads = AdsService.maybe;
     final content = child ?? const SizedBox.shrink();
-    if (ads == null || !ads.sdkReady || !AdsConfig.enabled) return content;
+    if (ads == null || !ads.sdkAllowed) return content;
     return Obx(() {
-      if (!ads.bannerOn.value) return content;
+      final on = ads.bannerOn.value;
+      if (!ads.sdkStarted.value || !on) return content;
       return Column(
         children: [
           Expanded(
