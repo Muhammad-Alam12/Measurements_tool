@@ -22,4 +22,5 @@ abstract class Routes {
   static const heightDistance = '/height-distance';
   static const speedometer = '/speedometer';
   static const unitConverter = '/unit-converter';
+  static const arc = '/arc';
 }

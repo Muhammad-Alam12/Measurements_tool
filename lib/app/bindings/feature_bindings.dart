@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 
+import '../../features/arc/controller/arc_controller.dart';
 import '../../features/angle_camera/controller/angle_camera_controller.dart';
 import '../../features/compass/controller/compass_controller.dart';
 import '../../features/height_distance/controller/height_distance_controller.dart';
@@ -123,4 +124,9 @@ class SpeedometerBinding extends Bindings {
 class UnitConverterBinding extends Bindings {
   @override
   void dependencies() => Get.lazyPut(() => UnitConverterController());
+}
+
+class ArcBinding extends Bindings {
+  @override
+  void dependencies() => Get.lazyPut(() => ArcController());
 }

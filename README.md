@@ -7,7 +7,7 @@ All-in-one measurement toolkit for **Android**, built with Flutter + GetX.
 > `Sensor.TYPE_LIGHT`, real panel DPI via `DisplayMetrics`), so the `ios/`,
 > `web/` and desktop folders were intentionally removed.
 
-## Tools (15)
+## Tools (16)
 
 | # | Tool | How it measures |
 |---|------|-----------------|
@@ -23,9 +23,10 @@ All-in-one measurement toolkit for **Android**, built with Flutter + GetX.
 | 10 | **Metal Detector** | Magnetometer magnitude in µT + X/Y/Z, baseline delta, threshold alarm that beeps faster as the field rises, live chart. |
 | 11 | **Vibration Meter** | Linear acceleration (gravity removed) seismograph at ~50 Hz, total/X/Y/Z, peak, RMS, approximate Mercalli intensity. |
 | 12 | **Plumb Bob** | Gravity-true plumb line; graphic mode or camera overlay mode, ±0.5° plumb detection with haptic. |
-| 13 | **Height & Distance** | Camera crosshair + tilt. Known eye height: `d = h / tan(base)`, `H = d·(tan(top) − tan(base))`. Or known-distance mode. Metric/imperial. |
-| 14 | **Speed & Altitude** | `geolocator` GPS speed (km/h, mph, m/s, knots), gauge, max/avg, trip distance, elapsed time, heading, altitude, accuracy indicators. |
-| 15 | **Unit Converter** | Length, area (incl. marla/kanal), volume, weight (incl. tola), temperature, speed, angle; swap, copy, all-units table. |
+| 13 | **Arc Measure** | Solve any circular arc from two known values: radius + angle, chord + height (rise), radius + arc length, or chord + radius. Gives arc length, radius, diameter, central angle, chord, height, sector and segment area, with a live diagram. `r = (c²/4 + h²)/2h`, `L = rθ`. Units mm/cm/m/in/ft. |
+| 14 | **Height & Distance** | Camera crosshair + tilt. Known eye height: `d = h / tan(base)`, `H = d·(tan(top) − tan(base))`. Or known-distance mode. Metric/imperial. |
+| 15 | **Speed & Altitude** | `geolocator` GPS speed (km/h, mph, m/s, knots), gauge, max/avg, trip distance, elapsed time, heading, altitude, accuracy indicators. |
+| 16 | **Unit Converter** | Length, area (incl. marla/kanal), volume, weight (incl. tola), temperature, speed, angle; swap, copy, all-units table. |
 
 **App-wide:** Material 3 light/dark/system themes · dashboard grid grouped by category · search · favorites (star or long-press) · History (save from any tool, filter by tool, copy, share, share-all, swipe-to-delete, clear) · Settings (metric/imperial, sounds, haptics, keep-screen-on, ruler calibration + reset, reset all calibrations, clear history) · onboarding with permission page · per-tool permission screens with "Open settings" for permanent denial · sensor-unavailable fallbacks with retry · screen kept awake while measuring.
 
