@@ -105,10 +105,13 @@ class ArcPainter extends CustomPainter {
 
     _label(canvas, 'θ', centre + Offset(0, -ar - 12), lineColor);
     _label(canvas, 'r', (centre + a) / 2 + const Offset(-10, 0), lineColor);
-    if (t < 2 * math.pi - 0.01) {
+    if (t < 2 * math.pi - 0.01 && (b - a).distance > 24) {
       _label(canvas, 'c', mid + const Offset(0, 12), accentColor);
     }
-    _label(canvas, 'h', (mid + apex) / 2 + const Offset(10, 0), accentColor);
+    // Only label the rise when it is long enough not to collide with c and L.
+    if ((apex - mid).distance > 28) {
+      _label(canvas, 'h', (mid + apex) / 2 + const Offset(10, 0), accentColor);
+    }
     _label(canvas, 'L', apex + const Offset(0, -14), arcColor);
   }
 

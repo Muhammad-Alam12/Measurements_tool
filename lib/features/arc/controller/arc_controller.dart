@@ -52,6 +52,52 @@ class ArcResult {
   double get circumference => 2 * math.pi * radius;
 }
 
+/// Pure arc maths, independent of UI so it can be unit tested.
+class ArcSolver {
+  ArcSolver._();
+
+  /// Solves an arc from the two known values for [mode]. Throws
+  /// [ArgumentError] with a user-facing message when the input is impossible.
+  static ArcResult solve(ArcMode mode, double a, double b) {
+    if (!a.isFinite || !b.isFinite || a <= 0 || b <= 0) {
+      throw ArgumentError('Values must be greater than zero.');
+    }
+    return switch (mode) {
+      ArcMode.radiusAngle => _fromRadiusAngle(a, b),
+      ArcMode.chordHeight => _fromChordHeight(a, b),
+      ArcMode.radiusLength => _fromRadiusLength(a, b),
+      ArcMode.chordRadius => _fromChordRadius(a, b),
+    };
+  }
+
+  static ArcResult _fromRadiusAngle(double r, double deg) {
+    if (deg > 360) throw ArgumentError('Angle must be 360° or less.');
+    return ArcResult(r, deg * math.pi / 180);
+  }
+
+  static ArcResult _fromChordHeight(double c, double h) {
+    // r = (c²/4 + h²) / 2h ; works for minor (h<r) and major (h>r) arcs.
+    final r = (c * c / 4 + h * h) / (2 * h);
+    final theta = 2 * math.atan2(c / 2, r - h);
+    return ArcResult(r, theta);
+  }
+
+  static ArcResult _fromRadiusLength(double r, double l) {
+    final theta = l / r;
+    if (theta > 2 * math.pi + 1e-9) {
+      throw ArgumentError('Arc length can\'t exceed the circumference (2πr).');
+    }
+    return ArcResult(r, math.min(theta, 2 * math.pi));
+  }
+
+  static ArcResult _fromChordRadius(double c, double r) {
+    if (c > 2 * r + 1e-9) {
+      throw ArgumentError('Chord can\'t be longer than the diameter (2r).');
+    }
+    return ArcResult(r, 2 * math.asin(math.min(1, c / (2 * r))));
+  }
+}
+
 class ArcController extends GetxController {
   final _history = Get.find<HistoryService>();
   final _feedback = Get.find<FeedbackService>();
@@ -103,50 +149,13 @@ class ArcController extends GetxController {
       error.value = null;
       return;
     }
-    if (a <= 0 || b <= 0) {
-      result.value = null;
-      error.value = 'Values must be greater than zero.';
-      return;
-    }
     try {
-      result.value = switch (mode.value) {
-        ArcMode.radiusAngle => _fromRadiusAngle(a, b),
-        ArcMode.chordHeight => _fromChordHeight(a, b),
-        ArcMode.radiusLength => _fromRadiusLength(a, b),
-        ArcMode.chordRadius => _fromChordRadius(a, b),
-      };
+      result.value = ArcSolver.solve(mode.value, a, b);
       error.value = null;
     } on ArgumentError catch (e) {
       result.value = null;
       error.value = e.message as String;
     }
-  }
-
-  ArcResult _fromRadiusAngle(double r, double deg) {
-    if (deg > 360) throw ArgumentError('Angle must be 360° or less.');
-    return ArcResult(r, deg * math.pi / 180);
-  }
-
-  ArcResult _fromChordHeight(double c, double h) {
-    // r = (c²/4 + h²) / 2h ; works for minor (h<r) and major (h>r) arcs.
-    final r = (c * c / 4 + h * h) / (2 * h);
-    final theta = 2 * math.atan2(c / 2, r - h);
-    return ArcResult(r, theta);
-  }
-
-  ArcResult _fromRadiusLength(double r, double l) {
-    final theta = l / r;
-    if (theta > 2 * math.pi + 1e-9) {
-      throw ArgumentError('Arc length can\'t exceed the circumference (2πr).');
-    }
-    return ArcResult(r, math.min(theta, 2 * math.pi));
-  }
-
-  ArcResult _fromChordRadius(double c, double r) {
-    if (c > 2 * r + 1e-9) {
-      throw ArgumentError('Chord can\'t be longer than the diameter (2r).');
-    }
-    return ArcResult(r, 2 * math.asin(math.min(1, c / (2 * r))));
   }
 
   String fmt(double v) {
