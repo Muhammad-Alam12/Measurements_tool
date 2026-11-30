@@ -43,3 +43,30 @@ jobs:
           prerelease: false
           make_latest: true
           files: MeasureKit.apk
+
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/download-artifact@v4
+        with:
+          name: MeasureKit-apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb install -r app-release.apk
+            adb logcat -c
+            adb shell am start -W -n com.muhammadalam.measurekit/.MainActivity
+            sleep 40
+            echo "=== PID ===" ; adb shell pidof com.muhammadalam.measurekit || echo "NOT RUNNING"
+            echo "=== CRASH ===" ; adb logcat -d -b crash || true
+            echo "=== APP LOG ===" ; adb logcat -d | grep -iE "flutter|measurekit|AndroidRuntime|FATAL|ads|DEBUG" | tail -300 || true
