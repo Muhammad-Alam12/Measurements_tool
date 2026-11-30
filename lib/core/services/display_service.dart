@@ -21,7 +21,9 @@ class DisplayService extends GetxService {
 
   Future<DisplayService> init() async {
     try {
-      final res = await _channel.invokeMapMethod<String, dynamic>('metrics');
+      final res = await _channel
+          .invokeMapMethod<String, dynamic>('metrics')
+          .timeout(const Duration(seconds: 3));
       final ydpi = (res?['ydpi'] as num?)?.toDouble();
       final density = (res?['density'] as num?)?.toDouble();
       if (ydpi != null && density != null && ydpi > 50 && density > 0) {

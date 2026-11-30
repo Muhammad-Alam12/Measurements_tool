@@ -21,19 +21,25 @@ class FeedbackService extends GetxService {
     Sfx.alert: 'sounds/alert.wav',
   };
 
+  /// Returns at once; sounds load in the background so a slow or stuck
+  /// audio plugin can never stop the app from opening.
   Future<FeedbackService> init() async {
+    _loadSounds();
+    return this;
+  }
+
+  Future<void> _loadSounds() async {
     for (final entry in _files.entries) {
       try {
         _pools[entry.key] = await AudioPool.createFromAsset(
           path: entry.value,
           maxPlayers: entry.key == Sfx.tick ? 4 : 2,
           playerMode: PlayerMode.lowLatency,
-        );
+        ).timeout(const Duration(seconds: 5));
       } catch (e) {
         debugPrint('FeedbackService: could not load ${entry.value}: $e');
       }
     }
-    return this;
   }
 
   Future<void> play(Sfx sfx, {bool force = false}) async {

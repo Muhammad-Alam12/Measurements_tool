@@ -25,7 +25,7 @@ class InitialBinding {
     Get.put(HistoryService(storage).init(), permanent: true);
     Get.put(FavoritesService(storage).init(), permanent: true);
     await Get.putAsync(() => DisplayService(storage).init(), permanent: true);
-    await Get.putAsync(() => FeedbackService(settings).init(), permanent: true);
+    Get.put(FeedbackService(settings), permanent: true).init();
     await Get.putAsync(() => AdsService(storage).init(), permanent: true);
   }
 }
