@@ -8,8 +8,8 @@ import 'app/routes/app_routes.dart';
 import 'app/theme/app_theme.dart';
 import 'core/ads/ads_service.dart';
 import 'core/ads/banner_ad_box.dart';
+import 'core/constants/app_info.dart';
 import 'core/services/settings_service.dart';
-import 'core/services/storage_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,25 +29,29 @@ class MeasureKitApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = Get.find<SettingsService>();
-    final onboarded =
-        Get.find<StorageService>().read<bool>(StorageKeys.onboardingDone) ??
-        false;
     return GetMaterialApp(
-      title: 'MeasureKit',
+      title: AppInfo.name,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: settings.themeMode.value,
-      initialRoute: onboarded ? Routes.home : Routes.onboarding,
+      initialRoute: Routes.splash,
       getPages: AppPages.pages,
       defaultTransition: Transition.fadeIn,
       builder: (context, child) => BannerAdShell(child: child),
       routingCallback: (routing) {
         // Opening any screen other than home counts as an action.
         final r = routing;
-        if (r == null || r.isBack == true || r.isBottomSheet == true) return;
-        if (r.isDialog == true) return;
-        if (r.current == Routes.home || r.current == Routes.onboarding) return;
+        if (r == null || r.isBottomSheet == true || r.isDialog == true) return;
+        // Tracked so the banner stays off the splash screen.
+        final current = r.current;
+        Future.microtask(() => AdsService.maybe?.currentRoute.value = current);
+        if (r.isBack == true) return;
+        if (r.current == Routes.home ||
+            r.current == Routes.onboarding ||
+            r.current == Routes.splash) {
+          return;
+        }
         AdsService.maybe?.onAction();
       },
     );

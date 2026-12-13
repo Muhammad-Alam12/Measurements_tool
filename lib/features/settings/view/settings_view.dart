@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 
 import '../../../core/ads/ads_config.dart';
 import '../../../core/ads/ads_service.dart';
+import '../../../core/ads/ads_settings_section.dart';
+import '../../../core/constants/app_info.dart';
 import '../controller/settings_controller.dart';
 
 class SettingsView extends GetView<SettingsController> {
@@ -117,33 +119,7 @@ class SettingsView extends GetView<SettingsController> {
               AdsConfig.showAdSwitchesInSettings &&
               AdsService.maybe != null) ...[
             const _Header('Ads'),
-            Obx(
-              () => SwitchListTile(
-                secondary: const Icon(Icons.open_in_new_rounded),
-                title: const Text('App-open ad'),
-                subtitle: const Text('When the app opens or comes back'),
-                value: AdsService.maybe!.appOpenOn.value,
-                onChanged: AdsService.maybe!.setAppOpen,
-              ),
-            ),
-            Obx(
-              () => SwitchListTile(
-                secondary: const Icon(Icons.view_day_rounded),
-                title: const Text('Banner ads'),
-                subtitle: const Text('At the bottom of every screen'),
-                value: AdsService.maybe!.bannerOn.value,
-                onChanged: AdsService.maybe!.setBanner,
-              ),
-            ),
-            Obx(
-              () => SwitchListTile(
-                secondary: const Icon(Icons.fullscreen_rounded),
-                title: const Text('Full-screen ads on actions'),
-                subtitle: const Text('Opening a tool, saving, taking a photo'),
-                value: AdsService.maybe!.interstitialOn.value,
-                onChanged: AdsService.maybe!.setInterstitial,
-              ),
-            ),
+            const AdsSettingsSection(),
           ],
           const _Header('Data'),
           ListTile(
@@ -154,9 +130,9 @@ class SettingsView extends GetView<SettingsController> {
           const _Header('About'),
           const ListTile(
             leading: Icon(Icons.info_outline_rounded),
-            title: Text('MeasureKit'),
+            title: Text(AppInfo.name),
             subtitle: Text(
-              'Version 1.2.4 · Readings are estimates from consumer phone sensors and are not certified for professional or safety use.',
+              'Version ${AppInfo.version} · Readings are estimates from consumer phone sensors and are not certified for professional or safety use.',
             ),
           ),
         ],

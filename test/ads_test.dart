@@ -51,6 +51,54 @@ void main() {
     expect(c.appOpenOn.value, isTrue);
   });
 
+  test(
+    'All ads switch turns every type off and on, and is remembered',
+    () async {
+      final a = await AdsService(storage, startSdk: false).init();
+      a.setAppOpen(true);
+      a.setBanner(true);
+      a.setInterstitial(true);
+      a.setAll(false);
+      expect(a.appOpenEffective, isFalse);
+      expect(a.bannerEffective, isFalse);
+      expect(a.interstitialEffective, isFalse);
+      // Each type keeps its own setting while every ad is off.
+      expect(a.bannerOn.value, isTrue);
+
+      final b = await AdsService(storage, startSdk: false).init();
+      expect(b.allOn.value, isFalse);
+      expect(b.bannerEffective, isFalse);
+      b.setAll(true);
+      expect(b.appOpenEffective, isTrue);
+      expect(b.bannerEffective, isTrue);
+      expect(b.interstitialEffective, isTrue);
+
+      final c = await AdsService(storage, startSdk: false).init();
+      expect(c.allOn.value, isTrue);
+    },
+  );
+
+  test('one type off leaves the others on', () async {
+    final a = await AdsService(storage, startSdk: false).init();
+    a.setAll(true);
+    a.setAppOpen(true);
+    a.setBanner(false);
+    a.setInterstitial(true);
+    expect(a.bannerEffective, isFalse);
+    expect(a.appOpenEffective, isTrue);
+    expect(a.interstitialEffective, isTrue);
+    a.setBanner(true);
+  });
+
+  test('full-screen ads wait for the splash to finish', () async {
+    final a = await AdsService(storage, startSdk: false).init();
+    expect(a.splashDone, isFalse);
+    a.onAction();
+    expect(a.showingFullScreen.value, isFalse);
+    a.onSplashFinished(firstLaunch: true);
+    expect(a.splashDone, isTrue);
+  });
+
   test('without the SDK, actions are safe no-ops', () async {
     final a = await AdsService(storage, startSdk: false).init();
     expect(a.sdkAllowed, isFalse);

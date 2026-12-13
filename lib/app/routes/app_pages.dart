@@ -16,6 +16,7 @@ import '../../features/ruler/view/ruler_calibration_view.dart';
 import '../../features/ruler/view/ruler_view.dart';
 import '../../features/settings/view/settings_view.dart';
 import '../../features/slope/view/slope_view.dart';
+import '../../features/splash/view/splash_view.dart';
 import '../../features/sound_meter/view/sound_meter_view.dart';
 import '../../features/unit_converter/view/unit_converter_view.dart';
 import '../../features/vibration/view/vibration_view.dart';
@@ -28,6 +29,11 @@ class AppPages {
   static const _t = Transition.cupertino;
 
   static final pages = <GetPage<dynamic>>[
+    GetPage(
+      name: Routes.splash,
+      page: () => const SplashView(),
+      binding: SplashBinding(),
+    ),
     GetPage(
       name: Routes.onboarding,
       page: () => const OnboardingView(),

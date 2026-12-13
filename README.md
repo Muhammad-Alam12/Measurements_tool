@@ -7,31 +7,77 @@ All-in-one measurement toolkit for **Android**, built with Flutter + GetX.
 > `Sensor.TYPE_LIGHT`, real panel DPI via `DisplayMetrics`), so the `ios/`,
 > `web/` and desktop folders were intentionally removed.
 
-## Tools (16)
+## Tools (14)
 
 | # | Tool | How it measures |
 |---|------|-----------------|
 | 1 | **Smart Ruler** | On-screen cm/mm (left) + inch (right, 1/16") scale drawn from the panel's real `ydpi` (platform channel in `MainActivity.kt`). Two draggable markers, length shown in cm / mm / in. Credit-card calibration (ISO ID-1, 85.60 × 53.98 mm) with slider + fine ± buttons, saved locally. |
-| 2 | **Camera Angle** | Live rear-camera preview, draggable vertex + two arms, inner and reflex angle; freeze/capture a frame for fine adjustment. |
-| 3 | **Protractor** | 180° (with inner reverse scale) or 360° mode, two draggable arms, 1° snap, lock. |
-| 4 | **Inclinometer** | Accelerometer X (roll) / Y (pitch), total tilt, edge rotation; adjustable low-pass smoothing, Hold, Zero-calibration (persisted). |
-| 5 | **Slope Angle** | Phone flat on a surface → slope in degrees, % grade and ratio 1:x, along-length / along-width components, downhill arrow, hold + zero. |
-| 6 | **Bubble Level** | Surface mode (2D circular bubble + X/Y bar vials) and Edge mode (1D). Beep + heavy haptic when within ±0.5°, calibrate-here, alert toggle. |
-| 7 | **Compass** | `flutter_compass` magnetic heading, rotating card with cardinal labels, tick sound every 5/10/15/30° and a distinct chime when crossing N/E/S/W, sound toggle, accuracy + figure-8 calibration hint, magnetic vs true north (declination slider), heading lock. |
-| 8 | **Lux Meter** | Android ambient light sensor (`light` package), smoothed, min/avg/max, live chart, recommended-lux reference table with the current band highlighted, graceful "no sensor" screen. |
-| 9 | **Sound Meter** | `noise_meter` dB, semicircular gauge, min/avg/max/peak, live chart with 85 dB line, calibration offset, reference table. |
-| 10 | **Metal Detector** | Magnetometer magnitude in µT + X/Y/Z, baseline delta, threshold alarm that beeps faster as the field rises, live chart. |
-| 11 | **Vibration Meter** | Linear acceleration (gravity removed) seismograph at ~50 Hz, total/X/Y/Z, peak, RMS, approximate Mercalli intensity. |
-| 12 | **Plumb Bob** | Gravity-true plumb line; graphic mode or camera overlay mode, ±0.5° plumb detection with haptic. |
-| 16 | **Unit Converter** | Length, area (incl. marla/kanal), volume, weight (incl. tola), temperature, speed, angle; swap, copy, all-units table. |
+| 2 | **Camera Measure** | Calibrate scale from a reference object in the photo (bank/ID card, A4 paper or a custom length), then measure lines, paths, rectangles, polygons and circles: length, perimeter and area. |
+| 3 | **Camera Angle** | Live rear-camera preview, draggable vertex + two arms, inner and reflex angle; freeze/capture a frame for fine adjustment. |
+| 4 | **Protractor** | 180° (with inner reverse scale) or 360° mode, two draggable arms, 1° snap, lock. |
+| 5 | **Inclinometer** | Accelerometer X (roll) / Y (pitch), total tilt, edge rotation; adjustable low-pass smoothing, Hold, Zero-calibration (persisted). |
+| 6 | **Slope Angle** | Phone flat on a surface → slope in degrees, % grade and ratio 1:x, along-length / along-width components, downhill arrow, hold + zero. |
+| 7 | **Bubble Level** | Surface mode (2D circular bubble + X/Y bar vials) and Edge mode (1D). Beep + heavy haptic when within ±0.5°, calibrate-here, alert toggle. |
+| 8 | **Compass** | `flutter_compass` magnetic heading, rotating card with cardinal labels, tick sound every 5/10/15/30° and a distinct chime when crossing N/E/S/W, sound toggle, accuracy + figure-8 calibration hint, magnetic vs true north (declination slider), heading lock. |
+| 9 | **Lux Meter** | Android ambient light sensor (`light` package), smoothed, min/avg/max, live chart, recommended-lux reference table with the current band highlighted, graceful "no sensor" screen. |
+| 10 | **Sound Meter** | `noise_meter` dB, semicircular gauge, min/avg/max/peak, live chart with 85 dB line, calibration offset, reference table. |
+| 11 | **Metal Detector** | Magnetometer magnitude in µT + X/Y/Z, baseline delta, threshold alarm that beeps faster as the field rises, live chart. |
+| 12 | **Vibration Meter** | Linear acceleration (gravity removed) seismograph at ~50 Hz, total/X/Y/Z, peak, RMS, approximate Mercalli intensity. |
+| 13 | **Plumb Bob** | Gravity-true plumb line; graphic mode or camera overlay mode, ±0.5° plumb detection with haptic. |
+| 14 | **Unit Converter** | Length, area (incl. marla/kanal), volume, weight (incl. tola), temperature, speed, angle; swap, copy, all-units table. |
 
-**App-wide:** Material 3 light/dark/system themes · dashboard grid grouped by category · search · favorites (star or long-press) · History (save from any tool, filter by tool, copy, share, share-all, swipe-to-delete, clear) · Settings (metric/imperial, sounds, haptics, keep-screen-on, ruler calibration + reset, reset all calibrations, clear history) · onboarding with permission page · per-tool permission screens with "Open settings" for permanent denial · sensor-unavailable fallbacks with retry · screen kept awake while measuring.
+**App-wide:** Material 3 light/dark/system themes · dashboard grid grouped by category · search · favorites (star or long-press) · History (save from any tool, filter by tool, copy, share, share-all, swipe-to-delete, clear) · Settings (metric/imperial, sounds, haptics, keep-screen-on, ruler calibration + reset, reset all calibrations, clear history) · animated splash · 5-page onboarding (welcome, tools, sensors, save & share, permissions) with Back/Skip · per-tool permission screens with "Open settings" for permanent denial · sensor-unavailable fallbacks with retry · screen kept awake while measuring.
+
+## Splash, onboarding and app icon
+
+- **App icon**: a protractor arc with degree ticks, a ruler base and an amber
+  needle on a teal tile. Legacy, round, adaptive (API 26+) and themed
+  monochrome (Android 13) icons are generated by `python3 tool/generate_icons.py`
+  (Pillow). Store artwork: `assets/branding/app_icon.png` (1024) and
+  `play_store_icon_512.png`.
+- **Splash**: the native launch screen (and the Android 12+ system splash) shows
+  the mark on brand teal, then `lib/features/splash` continues it in Flutter:
+  the arc draws in, the needle swings to 40° and the name fades in (~1.8 s).
+  First launch goes to onboarding, later launches straight to the dashboard.
+- **Onboarding**: welcome, every tool, real sensors, save & share, permissions
+  (camera, microphone) plus a note that ads can be turned off in Settings.
+
+## Ads (Google AdMob)
+
+Three ad types: **app-open** (when coming back from the background),
+**banner** (bottom of every screen except the splash) and **interstitial**
+(on actions such as opening a tool or saving, with a 60 s cooldown).
+
+Switches, all in **Settings > Ads** and remembered on the device:
+
+| Switch | Effect |
+|---|---|
+| **All ads** | Turns every ad off or on at once. The per-type switches keep their own setting and are greyed out while it is off. |
+| App-open ad | This type only |
+| Banner ads | This type only |
+| Full-screen ads on actions | This type only |
+
+Build-time defaults live in `lib/core/ads/ads_config.dart`:
+`enabled` (hard master switch: false removes ads and the Settings section),
+`allOnByDefault`, `appOpen`, `banner`, `interstitial`, cooldowns and
+`useTestAds`. No full-screen ad covers the splash or first-run onboarding, and
+a permission dialog never triggers an app-open ad.
+
+**Going live:** put your AdMob App ID in `AndroidManifest.xml`, paste your three
+ad unit IDs into `ads_config.dart` and set `useTestAds = false`.
+
+## Tests
+
+`flutter test` covers unit maths, every tool screen opening and closing from the
+dashboard search, splash → onboarding → dashboard (first launch, skip, returning
+user), the icon and splash resources, version consistency, and every ad switch
+(UI and persistence).
 
 ## Architecture (GetX)
 
 ```
 lib/
-  main.dart                       # portrait lock, service init, GetMaterialApp
+  main.dart                       # portrait lock, service init, GetMaterialApp (starts at /splash)
   app/
     routes/   app_routes.dart, app_pages.dart
     theme/    app_theme.dart      # Material 3, seed colour, light + dark
@@ -75,7 +121,7 @@ Sound assets (`assets/sounds/*.wav`) were generated with Python: `tick.wav` (2.4
 ## Run
 
 Requirements: Flutter stable with Dart ≥ 3.8, Android SDK, a **physical Android device**
-(emulators have no real light, magnetic or GPS-speed data).
+(emulators have no real light or magnetic data).
 
 ```bash
 flutter pub get
@@ -100,5 +146,4 @@ Release signing still uses the debug key (Flutter default). Add your keystore in
 - Ruler accuracy depends on the reported `ydpi`; some OEMs report a rounded value, so calibrate once with a card.
 - Compass shows magnetic north; true north needs the declination you enter. Metal, magnets and magnetic cases disturb it.
 - Metal detector only senses ferrous metals and magnets.
-- GPS altitude is ellipsoidal (WGS-84), not mean sea level; speed needs an outdoor fix.
 - Camera-angle measurements suffer perspective error unless the phone is parallel to the measured surface.

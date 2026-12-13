@@ -20,8 +20,11 @@ class UnitConverterView extends GetView<UnitConverterController> {
         children: [
           SizedBox(
             height: 56,
-            child: Obx(
-              () => ListView.separated(
+            child: Obx(() {
+              // Read the observable here: values read only inside the lazy
+              // itemBuilder are invisible to Obx and throw at runtime.
+              final selected = controller.categoryIndex.value;
+              return ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -34,12 +37,12 @@ class UnitConverterView extends GetView<UnitConverterController> {
                   return ChoiceChip(
                     avatar: Icon(c.icon, size: 18),
                     label: Text(c.name),
-                    selected: controller.categoryIndex.value == i,
+                    selected: selected == i,
                     onSelected: (_) => controller.selectCategory(i),
                   );
                 },
-              ),
-            ),
+              );
+            }),
           ),
           Expanded(
             child: ListView(

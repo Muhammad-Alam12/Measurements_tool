@@ -7,8 +7,13 @@
 class AdsConfig {
   AdsConfig._();
 
-  /// Master switch. false = no ads anywhere and the SDK is never started.
+  /// Build-time master switch. false = no ads anywhere and the SDK is never
+  /// started (the Ads section also disappears from Settings).
   static const bool enabled = true;
+
+  /// Default for the in-app "All ads" switch on a fresh install. Users (or
+  /// you, while testing) can flip it in Settings > Ads at any time.
+  static const bool allOnByDefault = true;
 
   /// Full-screen ad when the app opens and when it comes back from the
   /// background.

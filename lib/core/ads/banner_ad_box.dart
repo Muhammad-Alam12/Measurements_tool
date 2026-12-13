@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import '../../app/routes/app_routes.dart';
+
 import 'ads_config.dart';
 import 'ads_service.dart';
 
@@ -18,8 +20,11 @@ class BannerAdShell extends StatelessWidget {
     final content = child ?? const SizedBox.shrink();
     if (ads == null || !ads.sdkAllowed) return content;
     return Obx(() {
-      final on = ads.bannerOn.value;
-      if (!ads.sdkStarted.value || !on) return content;
+      final on = ads.allOn.value && ads.bannerOn.value;
+      final onSplash =
+          ads.currentRoute.value.isEmpty ||
+          ads.currentRoute.value == Routes.splash;
+      if (!ads.sdkStarted.value || !on || onSplash) return content;
       return Column(
         children: [
           Expanded(

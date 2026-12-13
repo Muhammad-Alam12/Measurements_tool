@@ -17,8 +17,14 @@ import '../../features/ruler/controller/ruler_controller.dart';
 import '../../features/settings/controller/settings_controller.dart';
 import '../../features/slope/controller/slope_controller.dart';
 import '../../features/sound_meter/controller/sound_meter_controller.dart';
+import '../../features/splash/controller/splash_controller.dart';
 import '../../features/unit_converter/controller/unit_converter_controller.dart';
 import '../../features/vibration/controller/vibration_controller.dart';
+
+class SplashBinding extends Bindings {
+  @override
+  void dependencies() => Get.lazyPut(() => SplashController());
+}
 
 class OnboardingBinding extends Bindings {
   @override
