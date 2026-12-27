@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/routes/app_routes.dart';
+import '../../../core/remote/remote_config_service.dart';
 import '../../../core/services/display_service.dart';
 import '../../../core/services/feedback_service.dart';
 import '../../../core/services/history_service.dart';
 import '../../../core/services/settings_service.dart';
+import '../../legal/legal_texts.dart';
+import '../../legal/legal_view.dart';
 
 class SettingsController extends GetxController {
   final settings = Get.find<SettingsService>();
@@ -27,6 +31,35 @@ class SettingsController extends GetxController {
   }
 
   void setKeepAwake(bool v) => settings.setKeepAwake(v);
+
+  /// Opens the Privacy Policy link set in Firebase Remote Config
+  /// (`privacy_policy_url`), or the built-in text when none is set.
+  Future<void> openPrivacy() => _openLegal(
+    RemoteConfigService.maybe?.privacyUrl.value ?? '',
+    'Privacy Policy',
+    LegalTexts.privacy,
+  );
+
+  /// Opens the Terms link set in Firebase Remote Config
+  /// (`terms_conditions_url`), or the built-in text when none is set.
+  Future<void> openTerms() => _openLegal(
+    RemoteConfigService.maybe?.termsUrl.value ?? '',
+    'Terms & Conditions',
+    LegalTexts.terms,
+  );
+
+  Future<void> _openLegal(String url, String title, String fallback) async {
+    if (url.isNotEmpty) {
+      try {
+        final ok = await launchUrl(
+          Uri.parse(url),
+          mode: LaunchMode.externalApplication,
+        );
+        if (ok) return;
+      } catch (_) {}
+    }
+    await Get.to<void>(() => LegalView(title: title, body: fallback));
+  }
 
   void calibrateRuler() => Get.toNamed(Routes.rulerCalibration);
 

@@ -147,3 +147,32 @@ Release signing still uses the debug key (Flutter default). Add your keystore in
 - Compass shows magnetic north; true north needs the declination you enter. Metal, magnets and magnetic cases disturb it.
 - Metal detector only senses ferrous metals and magnets.
 - Camera-angle measurements suffer perspective error unless the phone is parallel to the measured surface.
+
+
+## Firebase Remote Config (ads + legal links)
+
+Ads are controlled only from Firebase. Settings has no ad switches.
+
+1. In the Firebase console add an Android app with package `com.muhammadalam.measurekit`,
+   download `google-services.json` and put it in `android/app/` (or save its contents as the
+   repo secret `GOOGLE_SERVICES_JSON`, which CI writes into place). Without it the app runs on
+   the built-in defaults below.
+2. In Remote Config create these parameters (or import `firebase/remote_config_template.json`):
+
+| Key | Type | Value |
+| --- | --- | --- |
+| `ads_config` | JSON | see `firebase/ads_config.json` |
+| `privacy_policy_url` | String | `https://...` (empty = built-in text) |
+| `terms_conditions_url` | String | `https://...` (empty = built-in text) |
+
+`ads_config` (1 = on, 0 = off):
+
+```json
+{"ads":1,"app_open":1,"banner":1,"interstitial":1,"interstitial_cooldown_sec":60,"interstitial_every":1,"app_open_cooldown_sec":30,"app_open_id":"","banner_id":"","interstitial_id":""}
+```
+
+- `ads`: all ads; `0` hides every ad.
+- `app_open`, `banner`, `interstitial`: each ad type.
+- `*_id`: real AdMob ad unit IDs (used once `useTestAds` is false in `lib/core/ads/ads_config.dart`).
+
+Changes apply live while the app is open (real-time Remote Config) and are cached for offline launches.

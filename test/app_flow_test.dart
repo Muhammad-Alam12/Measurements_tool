@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:measurekit/app/routes/app_routes.dart';
 import 'package:measurekit/core/ads/ads_service.dart';
+import 'package:measurekit/core/remote/remote_config_service.dart';
 import 'package:measurekit/core/constants/app_info.dart';
 import 'package:measurekit/core/constants/tools.dart';
 import 'package:measurekit/core/services/display_service.dart';
@@ -82,6 +83,10 @@ Future<void> _registerServices() async {
   Get.put(FavoritesService(storage).init(), permanent: true);
   Get.put(await DisplayService(storage).init(), permanent: true);
   Get.put(FeedbackService(settings), permanent: true);
+  Get.put(
+    await RemoteConfigService(storage, useFirebase: false).init(),
+    permanent: true,
+  );
   Get.put(await AdsService(storage, startSdk: false).init(), permanent: true);
 }
 
@@ -196,7 +201,7 @@ void main() {
     await t.tap(find.text('Next'));
     await t.pumpAndSettle();
     expect(find.text('Skip'), findsNothing);
-    expect(find.textContaining('Settings > Ads'), findsOneWidget);
+    expect(find.textContaining('Privacy Policy'), findsOneWidget);
 
     await t.tap(find.text('Get started'));
     await t.pumpAndSettle();
@@ -273,7 +278,7 @@ void main() {
     }
   });
 
-  group('Settings > Ads switches', () {
+  group('Settings: no ad switches, legal links', () {
     Future<void> openSettings(WidgetTester t) async {
       await _phone(t);
       await Get.find<StorageService>().write(StorageKeys.onboardingDone, true);
@@ -281,58 +286,44 @@ void main() {
       await _passSplash(t);
       await t.tap(find.text('Settings').last);
       await t.pumpAndSettle();
+    }
+
+    Future<void> scrollTo(WidgetTester t, Key key) async {
       await t.scrollUntilVisible(
-        find.byKey(const ValueKey('ads-interstitial')),
+        find.byKey(key),
         200,
         scrollable: find.byType(Scrollable).last,
       );
       await t.pumpAndSettle();
     }
 
-    SwitchListTile tile(WidgetTester t, String key) =>
-        t.widget<SwitchListTile>(find.byKey(ValueKey(key)));
-
-    testWidgets('each ad type switches off and on on its own', (t) async {
+    testWidgets('ad switches are gone from Settings', (t) async {
       await openSettings(t);
-      final ads = AdsService.maybe!;
-      for (final key in ['ads-app-open', 'ads-banner', 'ads-interstitial']) {
-        expect(tile(t, key).value, isTrue);
-        await t.tap(find.byKey(ValueKey(key)));
-        await t.pumpAndSettle();
-        expect(tile(t, key).value, isFalse, reason: key);
-      }
-      expect(ads.appOpenOn.value, isFalse);
-      expect(ads.bannerOn.value, isFalse);
-      expect(ads.interstitialOn.value, isFalse);
-      expect(ads.allOn.value, isTrue);
-      await t.tap(find.byKey(const ValueKey('ads-banner')));
-      await t.pumpAndSettle();
-      expect(ads.bannerOn.value, isTrue);
-      expect(ads.bannerEffective, isTrue);
-      expect(ads.interstitialEffective, isFalse);
+      await scrollTo(t, const ValueKey('legal-terms'));
+      expect(find.byKey(const ValueKey('ads-all')), findsNothing);
+      expect(find.byKey(const ValueKey('ads-banner')), findsNothing);
+      expect(find.text('All ads'), findsNothing);
+      expect(find.text('Privacy Policy'), findsOneWidget);
+      expect(find.text('Terms & Conditions'), findsOneWidget);
     });
 
-    testWidgets('All ads turns every ad off and back on', (t) async {
+    testWidgets('Privacy Policy opens built-in text when no link is set', (
+      t,
+    ) async {
       await openSettings(t);
-      final ads = AdsService.maybe!;
-      await t.tap(find.byKey(const ValueKey('ads-all')));
+      await scrollTo(t, const ValueKey('legal-privacy'));
+      await t.tap(find.byKey(const ValueKey('legal-privacy')));
       await t.pumpAndSettle();
-      expect(ads.allOn.value, isFalse);
-      expect(ads.appOpenEffective, isFalse);
-      expect(ads.bannerEffective, isFalse);
-      expect(ads.interstitialEffective, isFalse);
-      // Per-type switches are greyed out but keep their own setting.
-      expect(tile(t, 'ads-banner').onChanged, isNull);
-      expect(tile(t, 'ads-banner').value, isTrue);
-      expect(find.text('Every ad is off'), findsOneWidget);
-
-      await t.tap(find.byKey(const ValueKey('ads-all')));
+      expect(find.textContaining('MeasureKit Privacy Policy'), findsOneWidget);
+      Get.back<void>();
       await t.pumpAndSettle();
-      expect(ads.allOn.value, isTrue);
-      expect(ads.appOpenEffective, isTrue);
-      expect(ads.bannerEffective, isTrue);
-      expect(ads.interstitialEffective, isTrue);
-      expect(tile(t, 'ads-banner').onChanged, isNotNull);
+      await scrollTo(t, const ValueKey('legal-terms'));
+      await t.tap(find.byKey(const ValueKey('legal-terms')));
+      await t.pumpAndSettle();
+      expect(
+        find.textContaining('MeasureKit Terms & Conditions'),
+        findsOneWidget,
+      );
     });
   });
 }

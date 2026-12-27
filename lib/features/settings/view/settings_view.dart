@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../core/ads/ads_config.dart';
-import '../../../core/ads/ads_service.dart';
-import '../../../core/ads/ads_settings_section.dart';
 import '../../../core/constants/app_info.dart';
 import '../controller/settings_controller.dart';
 
@@ -115,17 +112,26 @@ class SettingsView extends GetView<SettingsController> {
             subtitle: const Text('Level, inclinometer, slope, sound'),
             onTap: controller.resetAllCalibrations,
           ),
-          if (AdsConfig.enabled &&
-              AdsConfig.showAdSwitchesInSettings &&
-              AdsService.maybe != null) ...[
-            const _Header('Ads'),
-            const AdsSettingsSection(),
-          ],
           const _Header('Data'),
           ListTile(
             leading: const Icon(Icons.delete_sweep_rounded),
             title: const Text('Clear measurement history'),
             onTap: controller.clearHistory,
+          ),
+          const _Header('Legal'),
+          ListTile(
+            key: const ValueKey('legal-privacy'),
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: const Text('Privacy Policy'),
+            trailing: const Icon(Icons.open_in_new_rounded, size: 20),
+            onTap: controller.openPrivacy,
+          ),
+          ListTile(
+            key: const ValueKey('legal-terms'),
+            leading: const Icon(Icons.description_outlined),
+            title: const Text('Terms & Conditions'),
+            trailing: const Icon(Icons.open_in_new_rounded, size: 20),
+            onTap: controller.openTerms,
           ),
           const _Header('About'),
           const ListTile(

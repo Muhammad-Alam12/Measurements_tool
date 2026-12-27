@@ -4,33 +4,37 @@ import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../../app/routes/app_routes.dart';
+import '../remote/remote_config_service.dart';
+import '../remote/remote_values.dart';
 import '../services/storage_service.dart';
 import 'ads_config.dart';
 
 /// Loads and shows every ad in the app.
 ///
-/// Switches, all saved locally and changeable at runtime from Settings:
-///  * [allOn]: every ad at once. Off means no ad of any kind shows, while
-///    each type keeps its own setting for when ads come back on.
-///  * [appOpenOn], [bannerOn], [interstitialOn]: one ad type each.
-/// [AdsConfig] holds the build-time defaults and a hard master switch.
+/// Which ads show is decided in Firebase Remote Config (key `ads_config`),
+/// not by the user: [allOn] is the master switch and [appOpenOn],
+/// [bannerOn], [interstitialOn] one ad type each. Changes from Firebase
+/// apply while the app is open. [AdsConfig] holds a hard build-time switch.
 class AdsService extends GetxService with WidgetsBindingObserver {
   AdsService(this._storage, {this.startSdk = true});
 
+  // Kept for the constructor signature used across the app and tests.
+  // ignore: unused_field
   final StorageService _storage;
 
   /// false in tests: the Google Mobile Ads SDK is never touched.
   final bool startSdk;
 
-  static const _kAll = 'ads_all';
-  static const _kAppOpen = 'ads_app_open';
-  static const _kBanner = 'ads_banner';
-  static const _kInterstitial = 'ads_interstitial';
+  final allOn = AdsRemote.defaults.allAds.obs;
+  final appOpenOn = AdsRemote.defaults.appOpen.obs;
+  final bannerOn = AdsRemote.defaults.banner.obs;
+  final interstitialOn = AdsRemote.defaults.interstitial.obs;
 
-  final allOn = AdsConfig.allOnByDefault.obs;
-  final appOpenOn = AdsConfig.appOpen.obs;
-  final bannerOn = AdsConfig.banner.obs;
-  final interstitialOn = AdsConfig.interstitial.obs;
+  AdsRemote _remote = AdsRemote.defaults;
+  Worker? _remoteWorker;
+
+  /// The ads settings in effect (from Firebase, or the defaults).
+  AdsRemote get remote => _remote;
 
   /// Becomes true once the SDK has started.
   final sdkStarted = false.obs;
@@ -67,12 +71,35 @@ class AdsService extends GetxService with WidgetsBindingObserver {
       defaultTargetPlatform == TargetPlatform.android;
 
   Future<AdsService> init() async {
-    allOn.value = _storage.read<bool>(_kAll) ?? AdsConfig.allOnByDefault;
-    appOpenOn.value = _storage.read<bool>(_kAppOpen) ?? AdsConfig.appOpen;
-    bannerOn.value = _storage.read<bool>(_kBanner) ?? AdsConfig.banner;
-    interstitialOn.value =
-        _storage.read<bool>(_kInterstitial) ?? AdsConfig.interstitial;
+    final rc = RemoteConfigService.maybe;
+    if (rc != null) {
+      applyRemote(rc.ads.value);
+      _remoteWorker = ever<AdsRemote>(rc.ads, applyRemote);
+    } else {
+      applyRemote(AdsRemote.defaults);
+    }
     return this;
+  }
+
+  /// Applies the ads settings from Firebase Remote Config.
+  void applyRemote(AdsRemote r) {
+    _remote = r;
+    allOn.value = r.allAds;
+    appOpenOn.value = r.appOpen;
+    bannerOn.value = r.banner;
+    interstitialOn.value = r.interstitial;
+    if (!appOpenEffective) {
+      _appOpen?.dispose();
+      _appOpen = null;
+    } else {
+      _loadAppOpen();
+    }
+    if (!interstitialEffective) {
+      _interstitial?.dispose();
+      _interstitial = null;
+    } else {
+      _loadInterstitial();
+    }
   }
 
   /// Starts the ads SDK. Called after the first frame so ads can never
@@ -107,27 +134,6 @@ class AdsService extends GetxService with WidgetsBindingObserver {
 
   bool get bannerActive => _sdkReady && bannerEffective;
 
-  // ---- switches -------------------------------------------------------
-
-  /// Turns every ad off or on at once.
-  void setAll(bool v) {
-    allOn.value = v;
-    _storage.write(_kAll, v);
-    if (v) {
-      _loadAppOpen();
-      _loadInterstitial();
-    } else {
-      _dropLoaded();
-    }
-  }
-
-  void _dropLoaded() {
-    _appOpen?.dispose();
-    _appOpen = null;
-    _interstitial?.dispose();
-    _interstitial = null;
-  }
-
   /// Called by the splash once it hands over to the first real screen.
   /// The first app-open ad can show from here on, except on the very
   /// first launch (onboarding stays ad-free of full-screen ads).
@@ -145,33 +151,6 @@ class AdsService extends GetxService with WidgetsBindingObserver {
   }
 
   bool get splashDone => _splashDone;
-
-  void setAppOpen(bool v) {
-    appOpenOn.value = v;
-    _storage.write(_kAppOpen, v);
-    if (v) {
-      _loadAppOpen();
-    } else {
-      _appOpen?.dispose();
-      _appOpen = null;
-    }
-  }
-
-  void setBanner(bool v) {
-    bannerOn.value = v;
-    _storage.write(_kBanner, v);
-  }
-
-  void setInterstitial(bool v) {
-    interstitialOn.value = v;
-    _storage.write(_kInterstitial, v);
-    if (v) {
-      _loadInterstitial();
-    } else {
-      _interstitial?.dispose();
-      _interstitial = null;
-    }
-  }
 
   // ---- app open -------------------------------------------------------
 
@@ -214,7 +193,7 @@ class AdsService extends GetxService with WidgetsBindingObserver {
     final last = _lastAppOpen;
     if (last != null &&
         DateTime.now().difference(last).inSeconds <
-            AdsConfig.appOpenCooldownSeconds) {
+            _remote.appOpenCooldownSeconds) {
       return;
     }
     _appOpen = null;
@@ -277,11 +256,11 @@ class AdsService extends GetxService with WidgetsBindingObserver {
   void onAction() {
     if (!_sdkReady || !interstitialEffective || !_splashDone) return;
     _actions++;
-    if (_actions % AdsConfig.actionsPerInterstitial != 0) return;
+    if (_actions % _remote.actionsPerInterstitial != 0) return;
     final last = _lastFullScreen;
     if (last != null &&
         DateTime.now().difference(last).inSeconds <
-            AdsConfig.interstitialCooldownSeconds) {
+            _remote.interstitialCooldownSeconds) {
       return;
     }
     final ad = _interstitial;
@@ -315,6 +294,7 @@ class AdsService extends GetxService with WidgetsBindingObserver {
 
   @override
   void onClose() {
+    _remoteWorker?.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _appOpen?.dispose();
     _interstitial?.dispose();

@@ -4,6 +4,13 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase: add android/app/google-services.json (from the Firebase console,
+// package com.muhammadalam.measurekit) to turn on Remote Config. Without it
+// the app builds and runs on its built-in defaults.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.muhammadalam.measurekit"
     // permission_handler_android requires compiling against API 37+

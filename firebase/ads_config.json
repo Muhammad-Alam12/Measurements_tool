@@ -1,0 +1,12 @@
+{
+  "ads": 1,
+  "app_open": 1,
+  "banner": 1,
+  "interstitial": 1,
+  "interstitial_cooldown_sec": 60,
+  "interstitial_every": 1,
+  "app_open_cooldown_sec": 30,
+  "app_open_id": "",
+  "banner_id": "",
+  "interstitial_id": ""
+}

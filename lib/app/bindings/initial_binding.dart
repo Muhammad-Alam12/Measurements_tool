@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 
 import '../../core/ads/ads_service.dart';
+import '../../core/remote/remote_config_service.dart';
 
 import '../../core/services/display_service.dart';
 import '../../core/services/favorites_service.dart';
@@ -26,6 +27,11 @@ class InitialBinding {
     Get.put(FavoritesService(storage).init(), permanent: true);
     await Get.putAsync(() => DisplayService(storage).init(), permanent: true);
     Get.put(FeedbackService(settings), permanent: true).init();
+    // Firebase Remote Config first: it decides which ads show.
+    await Get.putAsync(
+      () => RemoteConfigService(storage).init(),
+      permanent: true,
+    );
     await Get.putAsync(() => AdsService(storage).init(), permanent: true);
   }
 }

@@ -247,8 +247,8 @@ class _PermissionsPage extends StatelessWidget {
         if (AdsConfig.enabled) ...[
           const SizedBox(height: 12),
           Text(
-            'MeasureKit is free and shows ads. You can turn them off any '
-            'time in Settings > Ads.',
+            'MeasureKit is free and supported by ads. See Settings for the '
+            'Privacy Policy and Terms & Conditions.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],

@@ -1,0 +1,25 @@
+{
+  "parameters": {
+    "ads_config": {
+      "defaultValue": {
+        "value": "{\"ads\": 1, \"app_open\": 1, \"banner\": 1, \"interstitial\": 1, \"interstitial_cooldown_sec\": 60, \"interstitial_every\": 1, \"app_open_cooldown_sec\": 30, \"app_open_id\": \"\", \"banner_id\": \"\", \"interstitial_id\": \"\"}"
+      },
+      "description": "Ads: 1 = on, 0 = off. ads = all ads; app_open, banner, interstitial = each type.",
+      "valueType": "JSON"
+    },
+    "privacy_policy_url": {
+      "defaultValue": {
+        "value": ""
+      },
+      "description": "Privacy Policy link opened from Settings (https://...). Empty = built-in text.",
+      "valueType": "STRING"
+    },
+    "terms_conditions_url": {
+      "defaultValue": {
+        "value": ""
+      },
+      "description": "Terms & Conditions link opened from Settings (https://...). Empty = built-in text.",
+      "valueType": "STRING"
+    }
+  }
+}

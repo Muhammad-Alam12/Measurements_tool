@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 import 'package:measurekit/core/ads/ads_config.dart';
 import 'package:measurekit/core/ads/ads_service.dart';
 import 'package:measurekit/core/ads/banner_ad_box.dart';
+import 'package:measurekit/core/remote/remote_config_service.dart';
+import 'package:measurekit/core/remote/remote_values.dart';
 import 'package:measurekit/core/services/storage_service.dart';
 
 void main() {
@@ -20,7 +22,15 @@ void main() {
     storage = await StorageService().init();
   });
 
-  tearDown(() => Get.delete<AdsService>(force: true));
+  setUp(() async => storage.box.erase());
+
+  tearDown(() {
+    Get.delete<AdsService>(force: true);
+    Get.delete<RemoteConfigService>(force: true);
+  });
+
+  Future<RemoteConfigService> remote() async =>
+      Get.put(await RemoteConfigService(storage, useFirebase: false).init());
 
   test('config uses Google test ad units while developing', () {
     expect(AdsConfig.useTestAds, isTrue);
@@ -30,64 +40,83 @@ void main() {
       startsWith('ca-app-pub-3940256099942544/'),
     );
     expect(AdsConfig.appOpenId, startsWith('ca-app-pub-3940256099942544/'));
-    expect(AdsConfig.interstitialCooldownSeconds, greaterThan(0));
   });
 
-  test('each ad switch turns off and on and is remembered', () async {
-    final a = await AdsService(storage, startSdk: false).init();
-    a.setBanner(false);
-    a.setInterstitial(false);
-    a.setAppOpen(false);
-    final b = await AdsService(storage, startSdk: false).init();
-    expect(b.bannerOn.value, isFalse);
-    expect(b.interstitialOn.value, isFalse);
-    expect(b.appOpenOn.value, isFalse);
-    b.setBanner(true);
-    b.setInterstitial(true);
-    b.setAppOpen(true);
-    final c = await AdsService(storage, startSdk: false).init();
-    expect(c.bannerOn.value, isTrue);
-    expect(c.interstitialOn.value, isTrue);
-    expect(c.appOpenOn.value, isTrue);
+  group('ads JSON', () {
+    test('1 = on, 0 = off', () {
+      final r = AdsRemote.parse(
+        '{"ads":1,"app_open":0,"banner":1,"interstitial":0}',
+      );
+      expect(r.allAds, isTrue);
+      expect(r.appOpen, isFalse);
+      expect(r.banner, isTrue);
+      expect(r.interstitial, isFalse);
+    });
+
+    test('true/false and "1"/"0" also work', () {
+      final r = AdsRemote.parse('{"ads":"0","banner":false,"app_open":true}');
+      expect(r.allAds, isFalse);
+      expect(r.banner, isFalse);
+      expect(r.appOpen, isTrue);
+    });
+
+    test('missing keys keep defaults; broken JSON gives defaults', () {
+      final r = AdsRemote.parse('{"banner":0}');
+      expect(r.banner, isFalse);
+      expect(r.allAds, isTrue);
+      expect(r.interstitialCooldownSeconds, 60);
+      expect(AdsRemote.parse('not json').allAds, isTrue);
+      expect(AdsRemote.parse('').banner, isTrue);
+      expect(AdsRemote.parse(null).interstitial, isTrue);
+    });
+
+    test('numbers and ad unit IDs are read', () {
+      final r = AdsRemote.parse(
+        '{"interstitial_cooldown_sec":120,"interstitial_every":3,'
+        '"app_open_cooldown_sec":"45","banner_id":"ca-app-pub-1/2",'
+        '"app_open_id":"bad"}',
+      );
+      expect(r.interstitialCooldownSeconds, 120);
+      expect(r.actionsPerInterstitial, 3);
+      expect(r.appOpenCooldownSeconds, 45);
+      expect(r.bannerId, 'ca-app-pub-1/2');
+      expect(r.appOpenId, isEmpty);
+    });
+
+    test('default JSON round-trips', () {
+      final r = AdsRemote.parse(AdsRemote.defaultJson);
+      expect(r.toJson(), AdsRemote.defaults.toJson());
+    });
   });
 
-  test(
-    'All ads switch turns every type off and on, and is remembered',
-    () async {
-      final a = await AdsService(storage, startSdk: false).init();
-      a.setAppOpen(true);
-      a.setBanner(true);
-      a.setInterstitial(true);
-      a.setAll(false);
-      expect(a.appOpenEffective, isFalse);
-      expect(a.bannerEffective, isFalse);
-      expect(a.interstitialEffective, isFalse);
-      // Each type keeps its own setting while every ad is off.
-      expect(a.bannerOn.value, isTrue);
-
-      final b = await AdsService(storage, startSdk: false).init();
-      expect(b.allOn.value, isFalse);
-      expect(b.bannerEffective, isFalse);
-      b.setAll(true);
-      expect(b.appOpenEffective, isTrue);
-      expect(b.bannerEffective, isTrue);
-      expect(b.interstitialEffective, isTrue);
-
-      final c = await AdsService(storage, startSdk: false).init();
-      expect(c.allOn.value, isTrue);
-    },
-  );
-
-  test('one type off leaves the others on', () async {
-    final a = await AdsService(storage, startSdk: false).init();
-    a.setAll(true);
-    a.setAppOpen(true);
-    a.setBanner(false);
-    a.setInterstitial(true);
+  test('Firebase values switch each ad type off and on live', () async {
+    final rc = await remote();
+    final a = Get.put(await AdsService(storage, startSdk: false).init());
+    expect(a.bannerEffective, isTrue);
+    rc.apply(adsJson: '{"ads":1,"app_open":1,"banner":0,"interstitial":1}');
     expect(a.bannerEffective, isFalse);
     expect(a.appOpenEffective, isTrue);
     expect(a.interstitialEffective, isTrue);
-    a.setBanner(true);
+    rc.apply(adsJson: '{"ads":0}');
+    expect(a.appOpenEffective, isFalse);
+    expect(a.bannerEffective, isFalse);
+    expect(a.interstitialEffective, isFalse);
+    rc.apply(adsJson: '{"ads":1}');
+    expect(a.bannerEffective, isTrue);
+  });
+
+  test('last Firebase values are remembered for the next launch', () async {
+    final rc = await remote();
+    rc.apply(
+      adsJson: '{"banner":0}',
+      privacy: 'https://example.com/privacy',
+      terms: 'not a link',
+    );
+    Get.delete<RemoteConfigService>(force: true);
+    final again = await remote();
+    expect(again.ads.value.banner, isFalse);
+    expect(again.privacyUrl.value, 'https://example.com/privacy');
+    expect(again.termsUrl.value, isEmpty);
   });
 
   test('full-screen ads wait for the splash to finish', () async {

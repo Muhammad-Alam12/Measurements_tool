@@ -5,6 +5,6 @@ class AppInfo {
 
   static const name = 'MeasureKit';
   static const tagline = 'Measure anything, right from your phone';
-  static const version = '1.3.0';
-  static const build = 8;
+  static const version = '1.4.0';
+  static const build = 9;
 }
