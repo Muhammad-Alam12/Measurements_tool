@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/ads/ads_service.dart';
+
 import '../../../core/constants/tools.dart';
 import '../../../core/models/tool_item.dart';
 import '../../../core/services/favorites_service.dart';
@@ -41,9 +43,20 @@ class HomeController extends GetxController {
     favorites.toggle(t.id);
   }
 
+  /// Every tool tap on Home shows a full-screen ad first (when Firebase
+  /// has `home_tap` and that tool on), then opens the tool.
   void open(ToolItem t) {
     _feedback.light();
-    Get.toNamed(t.route);
+    final ads = AdsService.maybe;
+    if (ads == null) {
+      Get.toNamed(t.route);
+      return;
+    }
+    ads.showInterstitial(
+      AdsService.placementHomeTap,
+      toolId: t.id,
+      then: () => Get.toNamed(t.route),
+    );
   }
 
   @override

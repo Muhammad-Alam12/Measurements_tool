@@ -1,10 +1,12 @@
 import 'dart:convert';
 
+import '../constants/tools.dart';
+
 /// Ads settings read from the Firebase Remote Config key `ads_config`.
 ///
-/// The value is one small JSON object. Switches use 1 = on, 0 = off
-/// (true/false and "1"/"0" work too). Any key left out keeps its default,
-/// and a broken JSON falls back to the defaults, so ads stay as built.
+/// One small JSON object. Switches use 1 = on, 0 = off (true/false and
+/// "1"/"0" work too). A key left out keeps its default, and broken JSON
+/// falls back to the defaults.
 ///
 /// ```json
 /// {
@@ -12,7 +14,11 @@ import 'dart:convert';
 ///   "app_open": 1,
 ///   "banner": 1,
 ///   "interstitial": 1,
-///   "interstitial_cooldown_sec": 60,
+///   "home_tap": 1,
+///   "save": 1,
+///   "camera_capture": 1,
+///   "tools": {"ruler": 1, "compass": 1, "...": 1},
+///   "interstitial_cooldown_sec": 0,
 ///   "interstitial_every": 1,
 ///   "app_open_cooldown_sec": 30,
 ///   "app_open_id": "",
@@ -21,15 +27,24 @@ import 'dart:convert';
 /// }
 /// ```
 ///  * `ads`: master switch, 0 hides every ad.
-///  * `app_open`, `banner`, `interstitial`: one ad type each.
-///  * `*_id`: your AdMob ad unit IDs; empty keeps the IDs built into the app.
+///  * `app_open`, `banner`, `interstitial`: each ad type.
+///  * `home_tap`: full-screen ad on every tool tap on Home.
+///  * `save`, `camera_capture`: full-screen ad on saving / taking a photo.
+///  * `tools`: the Home-tap ad for each tool, by id (a missing tool = on).
+///  * `interstitial_cooldown_sec`: shortest gap between full-screen ads
+///    (0 = every tap). `interstitial_every`: show on every Nth tap.
+///  * `*_id`: AdMob ad unit IDs; empty keeps the IDs built into the app.
 class AdsRemote {
   const AdsRemote({
     this.allAds = true,
     this.appOpen = true,
     this.banner = true,
     this.interstitial = true,
-    this.interstitialCooldownSeconds = 60,
+    this.homeTap = true,
+    this.save = true,
+    this.cameraCapture = true,
+    this.tools = const {},
+    this.interstitialCooldownSeconds = 0,
     this.actionsPerInterstitial = 1,
     this.appOpenCooldownSeconds = 30,
     this.appOpenId = '',
@@ -41,6 +56,21 @@ class AdsRemote {
   final bool appOpen;
   final bool banner;
   final bool interstitial;
+
+  /// Full-screen ad on every tool tap on Home.
+  final bool homeTap;
+
+  /// Full-screen ad after saving a measurement.
+  final bool save;
+
+  /// Full-screen ad after freezing a camera photo.
+  final bool cameraCapture;
+
+  /// Per-tool switch for the Home-tap ad, by tool id. Missing = on.
+  final Map<String, bool> tools;
+
+  bool toolOn(String? id) => id == null || (tools[id] ?? true);
+
   final int interstitialCooldownSeconds;
   final int actionsPerInterstitial;
   final int appOpenCooldownSeconds;
@@ -58,6 +88,10 @@ class AdsRemote {
     'app_open': appOpen ? 1 : 0,
     'banner': banner ? 1 : 0,
     'interstitial': interstitial ? 1 : 0,
+    'home_tap': homeTap ? 1 : 0,
+    'save': save ? 1 : 0,
+    'camera_capture': cameraCapture ? 1 : 0,
+    'tools': {for (final t in Tools.all) t.id: toolOn(t.id) ? 1 : 0},
     'interstitial_cooldown_sec': interstitialCooldownSeconds,
     'interstitial_every': actionsPerInterstitial,
     'app_open_cooldown_sec': appOpenCooldownSeconds,
@@ -78,6 +112,10 @@ class AdsRemote {
         appOpen: _flag(m['app_open'], d.appOpen),
         banner: _flag(m['banner'], d.banner),
         interstitial: _flag(m['interstitial'], d.interstitial),
+        homeTap: _flag(m['home_tap'], d.homeTap),
+        save: _flag(m['save'], d.save),
+        cameraCapture: _flag(m['camera_capture'], d.cameraCapture),
+        tools: _tools(m['tools']),
         interstitialCooldownSeconds: _int(
           m['interstitial_cooldown_sec'],
           d.interstitialCooldownSeconds,
@@ -110,6 +148,11 @@ class AdsRemote {
     if (s == '1' || s == 'true' || s == 'on' || s == 'yes') return true;
     if (s == '0' || s == 'false' || s == 'off' || s == 'no') return false;
     return fallback;
+  }
+
+  static Map<String, bool> _tools(Object? v) {
+    if (v is! Map) return const {};
+    return {for (final e in v.entries) e.key.toString(): _flag(e.value, true)};
   }
 
   static int _int(Object? v, int fallback, {int min = 0}) {

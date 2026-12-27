@@ -246,28 +246,75 @@ class AdsService extends GetxService with WidgetsBindingObserver {
     );
   }
 
-  /// Call on any user action (opening a tool, saving, freezing a photo).
-  /// Shows a full-screen ad when it is on, loaded, and past the cooldown.
-  void onAction() {
-    if (!_sdkReady || !interstitialEffective || !_splashDone) return;
-    _actions++;
-    if (_actions % _remote.actionsPerInterstitial != 0) return;
+  /// Where a full-screen ad can show. Each one is switched in Firebase.
+  static const placementHomeTap = 'home_tap';
+  static const placementSave = 'save';
+  static const placementCameraCapture = 'camera_capture';
+
+  bool placementOn(String placement, {String? toolId}) {
+    final r = _remote;
+    switch (placement) {
+      case placementHomeTap:
+        return r.homeTap && r.toolOn(toolId);
+      case placementSave:
+        return r.save;
+      case placementCameraCapture:
+        return r.cameraCapture;
+    }
+    return true;
+  }
+
+  /// Whether a full-screen ad would be allowed for this tap right now
+  /// (switches and cooldown; the ad itself may still be loading).
+  bool canShowInterstitial(String placement, {String? toolId}) {
+    if (!interstitialEffective || !_splashDone) return false;
+    if (!placementOn(placement, toolId: toolId)) return false;
     final last = _lastFullScreen;
     if (last != null &&
         DateTime.now().difference(last).inSeconds <
             _remote.interstitialCooldownSeconds) {
+      return false;
+    }
+    return true;
+  }
+
+  /// Shows a full-screen ad for [placement] when Firebase allows it, then
+  /// runs [then] once the ad closes (or right away when no ad shows).
+  void showInterstitial(
+    String placement, {
+    String? toolId,
+    VoidCallback? then,
+  }) {
+    void done() => then?.call();
+    if (!_sdkReady || !canShowInterstitial(placement, toolId: toolId)) {
+      done();
+      return;
+    }
+    _actions++;
+    if (_actions % _remote.actionsPerInterstitial != 0) {
+      done();
       return;
     }
     final ad = _interstitial;
     if (ad == null || showingFullScreen.value) {
       _loadInterstitial();
+      done();
       return;
     }
     _interstitial = null;
-    ad.fullScreenContentCallback = _callback(onDone: _loadInterstitial);
+    ad.fullScreenContentCallback = _callback(
+      onDone: () {
+        _loadInterstitial();
+        done();
+      },
+    );
     showingFullScreen.value = true;
     ad.show();
   }
+
+  /// Kept for save / photo actions.
+  void onAction([String placement = placementSave]) =>
+      showInterstitial(placement);
 
   FullScreenContentCallback<T> _callback<T extends Ad>({
     required VoidCallback onDone,

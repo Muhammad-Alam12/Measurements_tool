@@ -40,19 +40,13 @@ class MeasureKitApp extends StatelessWidget {
       defaultTransition: Transition.fadeIn,
       builder: (context, child) => BannerAdShell(child: child),
       routingCallback: (routing) {
-        // Opening any screen other than home counts as an action.
         final r = routing;
         if (r == null || r.isBottomSheet == true || r.isDialog == true) return;
         // Tracked so the banner stays off the splash screen.
         final current = r.current;
         Future.microtask(() => AdsService.maybe?.currentRoute.value = current);
-        if (r.isBack == true) return;
-        if (r.current == Routes.home ||
-            r.current == Routes.onboarding ||
-            r.current == Routes.splash) {
-          return;
-        }
-        AdsService.maybe?.onAction();
+        // Full-screen ads are shown by the Home tool tap itself
+        // (HomeController.open), not on every route change.
       },
     );
   }

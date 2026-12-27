@@ -2,9 +2,9 @@
   "parameters": {
     "ads_config": {
       "defaultValue": {
-        "value": "{\"ads\": 1, \"app_open\": 1, \"banner\": 1, \"interstitial\": 1, \"interstitial_cooldown_sec\": 60, \"interstitial_every\": 1, \"app_open_cooldown_sec\": 30, \"app_open_id\": \"\", \"banner_id\": \"\", \"interstitial_id\": \"\"}"
+        "value": "{\"ads\": 1, \"app_open\": 1, \"banner\": 1, \"interstitial\": 1, \"home_tap\": 1, \"save\": 1, \"camera_capture\": 1, \"tools\": {\"ruler\": 1, \"camera_measure\": 1, \"angle_camera\": 1, \"protractor\": 1, \"level\": 1, \"inclinometer\": 1, \"slope\": 1, \"plumb_bob\": 1, \"compass\": 1, \"lux\": 1, \"sound_meter\": 1, \"magnetometer\": 1, \"vibration\": 1, \"unit_converter\": 1}, \"interstitial_cooldown_sec\": 0, \"interstitial_every\": 1, \"app_open_cooldown_sec\": 30, \"app_open_id\": \"\", \"banner_id\": \"\", \"interstitial_id\": \"\"}"
       },
-      "description": "Ads: 1 = on, 0 = off. ads = all ads; app_open, banner, interstitial = each type.",
+      "description": "Ads: 1 = on, 0 = off. ads = all; home_tap = interstitial on every Home tool tap; tools = each tool; save, camera_capture; app_open, banner, interstitial = types.",
       "valueType": "JSON"
     },
     "privacy_policy_url": {

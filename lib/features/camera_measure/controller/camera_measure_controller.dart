@@ -130,7 +130,7 @@ class CameraMeasureController extends GetxController
       }
     }
     frozen.value = true;
-    AdsService.maybe?.onAction();
+    AdsService.maybe?.showInterstitial(AdsService.placementCameraCapture);
   }
 
   // ---- geometry -------------------------------------------------------

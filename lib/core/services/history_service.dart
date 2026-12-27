@@ -55,7 +55,7 @@ class HistoryService extends GetxService {
       entries.removeRange(_maxEntries, entries.length);
     }
     await _persist();
-    AdsService.maybe?.onAction();
+    AdsService.maybe?.showInterstitial(AdsService.placementSave);
     if (showSnack) {
       Get.closeCurrentSnackbar();
       Get.snackbar(

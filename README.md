@@ -165,14 +165,48 @@ Ads are controlled only from Firebase. Settings has no ad switches.
 | `privacy_policy_url` | String | `https://...` (empty = built-in text) |
 | `terms_conditions_url` | String | `https://...` (empty = built-in text) |
 
-`ads_config` (1 = on, 0 = off):
+`ads_config` (1 = on, 0 = off), full file in `firebase/ads_config.json`:
 
 ```json
-{"ads":1,"app_open":1,"banner":1,"interstitial":1,"interstitial_cooldown_sec":60,"interstitial_every":1,"app_open_cooldown_sec":30,"app_open_id":"","banner_id":"","interstitial_id":""}
+{
+  "ads": 1,
+  "app_open": 1,
+  "banner": 1,
+  "interstitial": 1,
+  "home_tap": 1,
+  "save": 1,
+  "camera_capture": 1,
+  "tools": {
+    "ruler": 1,
+    "camera_measure": 1,
+    "angle_camera": 1,
+    "protractor": 1,
+    "level": 1,
+    "inclinometer": 1,
+    "slope": 1,
+    "plumb_bob": 1,
+    "compass": 1,
+    "lux": 1,
+    "sound_meter": 1,
+    "magnetometer": 1,
+    "vibration": 1,
+    "unit_converter": 1
+  },
+  "interstitial_cooldown_sec": 0,
+  "interstitial_every": 1,
+  "app_open_cooldown_sec": 30,
+  "app_open_id": "",
+  "banner_id": "",
+  "interstitial_id": ""
+}
 ```
 
 - `ads`: all ads; `0` hides every ad.
 - `app_open`, `banner`, `interstitial`: each ad type.
+- `home_tap`: interstitial on every tool tap on Home (shown first, then the tool opens).
+- `tools`: the Home-tap interstitial for each tool by id (`0` = no ad for that tool; a missing tool = on).
+- `save`, `camera_capture`: interstitial after saving a measurement / freezing a camera photo.
+- `interstitial_cooldown_sec`: minimum seconds between interstitials (`0` = every tap). `interstitial_every`: show on every Nth tap.
 - `*_id`: real AdMob ad unit IDs (used once `useTestAds` is false in `lib/core/ads/ads_config.dart`).
 
 Changes apply live while the app is open (real-time Remote Config) and are cached for offline launches.

@@ -64,7 +64,9 @@ void main() {
       final r = AdsRemote.parse('{"banner":0}');
       expect(r.banner, isFalse);
       expect(r.allAds, isTrue);
-      expect(r.interstitialCooldownSeconds, 60);
+      expect(r.interstitialCooldownSeconds, 0);
+      expect(r.homeTap, isTrue);
+      expect(r.toolOn('ruler'), isTrue);
       expect(AdsRemote.parse('not json').allAds, isTrue);
       expect(AdsRemote.parse('').banner, isTrue);
       expect(AdsRemote.parse(null).interstitial, isTrue);
@@ -87,6 +89,57 @@ void main() {
       final r = AdsRemote.parse(AdsRemote.defaultJson);
       expect(r.toJson(), AdsRemote.defaults.toJson());
     });
+  });
+
+  test('Home tap ad: on for every tool, each tool switchable', () async {
+    final rc = await remote();
+    final a = Get.put(await AdsService(storage, startSdk: false).init());
+    a.onSplashFinished(firstLaunch: false);
+    expect(
+      a.canShowInterstitial(AdsService.placementHomeTap, toolId: 'ruler'),
+      isTrue,
+    );
+    rc.apply(adsJson: '{"tools":{"ruler":0,"compass":1}}');
+    expect(
+      a.canShowInterstitial(AdsService.placementHomeTap, toolId: 'ruler'),
+      isFalse,
+    );
+    expect(
+      a.canShowInterstitial(AdsService.placementHomeTap, toolId: 'compass'),
+      isTrue,
+    );
+    expect(
+      a.canShowInterstitial(AdsService.placementHomeTap, toolId: 'lux'),
+      isTrue,
+    );
+    rc.apply(adsJson: '{"home_tap":0,"save":1}');
+    expect(
+      a.canShowInterstitial(AdsService.placementHomeTap, toolId: 'lux'),
+      isFalse,
+    );
+    expect(a.canShowInterstitial(AdsService.placementSave), isTrue);
+    rc.apply(adsJson: '{"interstitial":0}');
+    expect(a.canShowInterstitial(AdsService.placementSave), isFalse);
+  });
+
+  test('tap without a loaded ad still opens the tool', () async {
+    final a = await AdsService(storage, startSdk: false).init();
+    a.onSplashFinished(firstLaunch: false);
+    var opened = 0;
+    for (var i = 0; i < 3; i++) {
+      a.showInterstitial(
+        AdsService.placementHomeTap,
+        toolId: 'ruler',
+        then: () => opened++,
+      );
+    }
+    expect(opened, 3);
+  });
+
+  test('default JSON lists every tool', () {
+    final m = AdsRemote.defaults.toJson();
+    expect((m['tools'] as Map).containsKey('ruler'), isTrue);
+    expect((m['tools'] as Map).containsKey('compass'), isTrue);
   });
 
   test('Firebase values switch each ad type off and on live', () async {
