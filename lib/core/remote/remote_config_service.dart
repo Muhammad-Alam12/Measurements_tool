@@ -5,6 +5,7 @@ import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
+import '../ads/ads_service.dart';
 import '../services/storage_service.dart';
 import 'remote_values.dart';
 
@@ -127,6 +128,8 @@ class RemoteConfigService extends GetxService {
     bool save = true,
   }) {
     ads.value = AdsRemote.parse(adsJson);
+    // Applied at once, so a change in Firebase shows while the app is open.
+    AdsService.maybe?.applyRemote(ads.value);
     privacyUrl.value = cleanUrl(privacy);
     termsUrl.value = cleanUrl(terms);
     if (save) {

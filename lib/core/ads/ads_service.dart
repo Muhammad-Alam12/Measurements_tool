@@ -31,7 +31,6 @@ class AdsService extends GetxService with WidgetsBindingObserver {
   final interstitialOn = AdsRemote.defaults.interstitial.obs;
 
   AdsRemote _remote = AdsRemote.defaults;
-  Worker? _remoteWorker;
 
   /// The ads settings in effect (from Firebase, or the defaults).
   AdsRemote get remote => _remote;
@@ -72,12 +71,8 @@ class AdsService extends GetxService with WidgetsBindingObserver {
 
   Future<AdsService> init() async {
     final rc = RemoteConfigService.maybe;
-    if (rc != null) {
-      applyRemote(rc.ads.value);
-      _remoteWorker = ever<AdsRemote>(rc.ads, applyRemote);
-    } else {
-      applyRemote(AdsRemote.defaults);
-    }
+    // RemoteConfigService pushes later changes here via applyRemote.
+    applyRemote(rc?.ads.value ?? AdsRemote.defaults);
     return this;
   }
 
@@ -294,7 +289,6 @@ class AdsService extends GetxService with WidgetsBindingObserver {
 
   @override
   void onClose() {
-    _remoteWorker?.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _appOpen?.dispose();
     _interstitial?.dispose();
